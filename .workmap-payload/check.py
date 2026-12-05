@@ -173,6 +173,7 @@ class PersonalStarterCheck(unittest.TestCase):
                 shutil.copytree(ROOT / name, target / name, ignore=shutil.ignore_patterns('__pycache__'))
             for name in ('workmap.py', 'WorkMap.pyw'):
                 shutil.copyfile(ROOT / name, target / name)
+            shutil.copyfile(ROOT / 'MANIFEST.json', target / 'MANIFEST.json')
             copy_pin_guide(target)
             env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONNOUSERSITE='1')
             env.pop('PYTHONPATH', None)
@@ -207,6 +208,8 @@ def loop(root,*args,**kw):
         if not missing and app.data is None and time.monotonic()<deadline:
             root.after(20,check); return
         try:
+            version=json.loads((base/'MANIFEST.json').read_text(encoding='utf-8'))['version'].removeprefix('v')
+            assert root.title()==f'Work Map v{version} — ローカル閲覧・編集', root.title()
             if missing:
                 assert app.data is None and not app.sources, 'missing own DB opened an old session Map'
                 assert not app.session_writable, 'missing DB overwrote the saved connections'
@@ -221,6 +224,7 @@ def loop(root,*args,**kw):
             assert app.task_index_path is None
             assert app.tree.get_children(), 'Map tree is empty'
             assert app.app_icon.width()>0
+            assert app.status.cget('text').startswith('正本  /  '), app.status.cget('text')
             assert app.add_button.instate(['!disabled']), 'Map registration form is unavailable'
             app.auto_button.invoke(); assert app.auto_enabled.get()
             app.auto_button.invoke(); assert not app.auto_enabled.get()
@@ -228,6 +232,11 @@ def loop(root,*args,**kw):
             evidence=base/'docs/work-management/evidence/owner_gui_trial.txt'
             evidence.write_text('OwnerはGUIで今回の名前を訂正する。目的は変更しない。',encoding='utf-8')
             key=app.data['snapshot']['aliases']['W0']
+            app.tree.selection_set(key)
+            app.select_work()
+            description=app.details.get('1.0','end')
+            assert 'この正本Mapの現在・今後の全Workを親にした新規登録' in description, description
+            assert '閲覧専用' not in description, description
             dialog=EditDialog(app,key)
             dialog.new_text.delete('1.0','end')
             dialog.new_text.insert('1.0','複製先のGUI確認' if relocated else 'GUIで訂正した名前')

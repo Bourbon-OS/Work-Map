@@ -32,7 +32,7 @@ Work Mapは現在存在する目的を持つ対象と関係・現在地から次
 | src/pma/workmap_state_core.py | 更新時の許可・行動ルール・根拠・競合の検査 |
 | src/pma/workmap_state_store.py | SQLiteによる新形式の保存 |
 | src/pma/workmap_state_recovery.py | バックアップ・候補の検証・空いた元の保存先への復旧 |
-| tools/ | 詳細読取り・登録・本人Pin切替・結果記録・closeの補助 |
+| tools/ | 詳細読取りと、変換済みMap向けの書込み補助（登録・本人Pin切替・結果記録・close） |
 | data/workmap.sqlite3 | 初期化後に生成される唯一の現在正本 |
 | docs/work-management/evidence/ | 初期化後のOwner登録指示や選別根拠 |
 | check.py | 個人用入口を使い捨ての写しで確認する合成試験 |

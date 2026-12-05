@@ -129,10 +129,12 @@ def require_owner(confirmation, core, state, key, args):
 
 
 def permit(args, core, state, key, confirmation, *, seed=None):
-    flags = [flag for flag in PERMIT_OPTIONS if getattr(args, flag)]
+    flags = [flag for flag in PERMIT_OPTIONS if getattr(args, flag, False)]
     if not flags or 'map_add' in flags and (len(flags) > 1 or len(chain(state, key)) != 1) or args.source:
         raise StateDenied('通常の許可対象と操作を指定してください。')
     operations = {op for flag in flags for op in PERMIT_OPTIONS[flag]}
+    if 'pin_switch' in flags and 'remove_pin' in operations:
+        raise StateDenied('--pin-switch は、Pinの解除を含む --pin や --close と同時に指定できません。')
     scope_constraints = store_scope(state, core.store.path)
     bindings = []
     if seed is not None:
@@ -170,13 +172,23 @@ def permit(args, core, state, key, confirmation, *, seed=None):
 def operation_sources(args, root, db, state, required):
     core = trial_core(db, root)
     found = {}
+    scope = list(store_scope(state, db))
+    # The Core also accepts the older project/Store binding for a Map-wide grant.
+    map_add_scopes = (sorted(scope), sorted(scope[:-1]))
     for key, operation in required:
         require_no_permission_restrictions(state, key, args.actor, (operation,))
+        map_root = chain(state, key)[0] if operation == 'add_work' else None
         failed = None
         for grant in state['map']['permissions']:
-            if (grant['grantee'] != args.actor or grant['targets'] != [key] or grant['effect'] != 'allow'
-                    or operation not in grant['operations'] or grant['constraints'] != list(store_scope(state, db))
+            if (grant['grantee'] != args.actor or grant['effect'] != 'allow'
                     or any(unverified_source(state, ref) for ref in grant['source_refs'])):
+                continue
+            direct = (grant['targets'] == [key] and operation in grant['operations']
+                      and grant['constraints'] == scope)
+            map_add = (map_root is not None and grant['targets'] == [map_root]
+                       and 'add_work_in_map' in grant['operations']
+                       and sorted(grant['constraints']) in map_add_scopes)
+            if not (direct or map_add):
                 continue
             try:
                 refs = [found.get(ref) or source_binding(core, ref) for ref in grant['source_refs']]

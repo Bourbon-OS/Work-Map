@@ -27,6 +27,29 @@ from pma.workmap_actor_names import local_actor_names, local_task_index_path
 MAP_ADD_OPERATION = "add_work_in_map"
 
 
+def window_title(program_root: Path, *, state_trial: bool) -> str:
+    # Use the program's own files, independent of the selected Map or cwd.
+    packaged = (program_root / 'BOOTSTRAP.json').is_file()
+    try:
+        if packaged:
+            manifest = json.loads((program_root / 'MANIFEST.json').read_text(encoding='utf-8'))
+            version = manifest.get('version') if isinstance(manifest, dict) else None
+        else:
+            version = (program_root / 'packaging/workmap-personal/VERSION').read_text(encoding='ascii')
+    except (OSError, ValueError):
+        version = None
+    version = version.strip().removeprefix('v') if isinstance(version, str) else ''
+
+    if packaged:
+        name = f'Work Map v{version}' if version else 'Work Map（版不明）'
+    elif version:
+        name = f'Work Map v{version}（開発版）'
+    else:
+        name = 'Work Map（開発版）'
+    mode = '新形式の試験閲覧' if state_trial else 'ローカル閲覧・編集'
+    return f'{name} — {mode}'
+
+
 @dataclass
 class OpenMap:
     path: Path
@@ -87,7 +110,10 @@ def state_source(source: OpenMap) -> bool:
 def state_source_read(source: OpenMap):
     from pma.workmap_state_read import read_trial_state
     read = read_trial_state(source.path, project_id=source.project_id, map_id=source.map_id)
-    if source.require_current and read.snapshot['metadata']['store_role'] != 'canonical_current':
+    role = read.snapshot['metadata']['store_role']
+    if source.require_current and role != 'canonical_current':
+        if role == 'recovery_candidate':
+            raise ValueError('復旧候補（閲覧専用）です。復旧確認の手順で開いてください。')
         raise ValueError('現在の正本として宣言されているDBではありません。')
     return read
 
@@ -165,7 +191,10 @@ def current_record_text(records, snapshot, collection, actor_names=None, *, stor
                 lines[1] = '対象範囲：この正本Mapの現在・今後の全Workを親にした新規登録'
                 lines.append('範囲の基点：' + targets + '（普通の親Workの許可継承ではありません）')
                 if snapshot['format_version'] == 'workmap-state-1':
-                    lines[1] = '対象範囲：Map全体への追加許可の記録（この画面は閲覧専用）'
+                    if snapshot['metadata']['store_role'] == 'canonical_current':
+                        lines.append('追加時に、担当・保存先・許可の範囲を確認します。')
+                    else:
+                        lines[1] = '対象範囲：Map全体への追加許可の記録（閲覧専用）'
                 elif record not in desktop_extension().map_add_permissions(snapshot, record['targets'][0], store_path=store_path):
                     lines.insert(0, '保存先・project・Map構造が一致しないため、このMap全体の許可は適用しません。')
             if record.get('constraints'):
@@ -333,7 +362,7 @@ class WorkMapViewer:
         self.auto_epoch = 0; self.auto_timer = None; self.auto_poll = None
         self.auto_future = None; self.auto_interval_ms = 5000
         self.auto_failed = False; self.pending_automatic = False
-        root.title('Work Map — 新形式の試験閲覧' if state_trial else 'Work Map — ローカル閲覧・編集')
+        root.title(window_title(Path(__file__).resolve().parents[2], state_trial=state_trial))
         root.geometry('1440x940'); root.minsize(1080, 700)
         icon_dir = Path(__file__).with_name('assets')
         self.app_icon = tk.PhotoImage(master=root, file=str(icon_dir / 'workmap.png'))
@@ -927,9 +956,14 @@ class WorkMapViewer:
         if self.shared_formats or source.state_trial:
             for button in (self.add_button, self.edit_button):
                 button.configure(state='normal' if writable else 'disabled')
-        if source.state_trial and self.state_trial:
-            role = '復旧候補' if s['metadata']['store_role'] == 'recovery_candidate' else '試験Map'
-            status = f'{role}{"・試験編集" if writable else "・読取専用"}  /  {status}'
+        if source.state_trial:
+            role = s['metadata']['store_role']
+            if role == 'recovery_candidate':
+                status = f'復旧候補（閲覧専用）  /  {status}'
+            elif self.state_trial:
+                status = f'試験Map（{"試験編集" if writable else "閲覧専用"}）  /  {status}'
+            elif role == 'canonical_current':
+                status = f'正本  /  {status}'
         self.status.configure(text=status, foreground=MUTED)
         if data['thread']['status'] != 'confirmed':
             self.status.configure(text=self.status.cget('text') + '  /  理由に未確認あり', foreground=ACCENT)

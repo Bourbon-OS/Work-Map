@@ -246,6 +246,7 @@ def main(argv=None, *, owner_confirmation=None):
     p = sub.add_parser('permit'); p.add_argument('--work', required=True)
     p.add_argument('--actor', default=OWNER); p.add_argument('--owner-instruction', required=True)
     for flag in ('edit', 'record', 'close', 'pin', 'map-add'): p.add_argument('--' + flag, action='store_true')
+    p.add_argument('--pin-switch', action='store_true', help='指定Workで本人Pinの設定・切替だけを許可する（解除を除く）')
     p.add_argument('--source', help='新形式で使う範囲と版を確認済みのOwner指示')
     p = sub.add_parser('reason'); p.add_argument('--work', required=True); p.add_argument('--text', required=True)
     p.add_argument('--actor', default=OWNER); p.add_argument('--owner-instruction', required=True)
