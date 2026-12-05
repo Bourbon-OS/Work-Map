@@ -1,8 +1,8 @@
 # 配布範囲とライセンス
 
-Work Map／Work Thread 個人向けローカル試用版 / Bourbon-OS / 2026
+Work Map／Work Thread / Bourbon-OS / 2026
 
-この配布は、Work Map／Work Threadを自分のWindows PCで使い始められる、ソース付きの個人向けローカル試用版です。利用先での改良も可能です。
+この配布物には、Windows PCでWork Map／Work Threadを使うためのプログラムと案内が入っています。ソースを同梱しているので、利用先で改良できます。
 
 | 対象 | ライセンス |
 |---|---|

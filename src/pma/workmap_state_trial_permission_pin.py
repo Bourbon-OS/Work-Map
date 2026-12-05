@@ -13,6 +13,7 @@ PERMIT_OPTIONS = {
     'record': ('append_meaning', 'record_result'),
     'close': ('close', 'remove_pin', 'append_meaning'),
     'pin': ('set_pin', 'move_pin', 'remove_pin'),
+    'pin_switch': ('set_pin', 'move_pin'),
     'map_add': ('add_work_in_map',),
 }
 IMPORTED_RESTRICTIONS = {
