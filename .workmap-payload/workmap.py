@@ -218,9 +218,9 @@ def main(argv=None, *, owner_confirmation=None):
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('init', 'add'):
         p = sub.add_parser(name)
-        p.add_argument('--name', required=True)
-        p.add_argument('--intent', required=True)
-        p.add_argument('--origin', required=True)
+        p.add_argument('--name', required=True, help='名前（やること、やりたいこと）')
+        p.add_argument('--intent', required=True, help='仕事の意図（何のためのWork？ 確かめたいこと、守りたいことでも）')
+        p.add_argument('--origin', required=True, help='生まれた理由（何をきっかけに？）')
         p.add_argument('--owner-instruction', required=True, help='本人が指示した登録内容。AIは本人の指示を捏造しない。')
         p.add_argument('--actor', default=OWNER)
         if name == 'add':

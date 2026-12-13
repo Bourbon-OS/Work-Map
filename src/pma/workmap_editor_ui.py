@@ -13,7 +13,7 @@ from pma.workmap_store_types import StoreError
 
 REASON_SUGGESTIONS = {
     'name': ('誤字・表記を訂正する', 'Workの内容が伝わる名前にする', '表記を統一する'),
-    'intent': ('元の意図と異なる記録を訂正する', '同じ目的をより明確にする', '未確認だった目的をOwner判断で確定する'),
+    'intent': ('元の意図と異なる記録を訂正する', '仕事の意図をより明確にする', '未確認だった仕事の意図をOwner判断で確定する'),
     'origin': ('原資料と異なる記録を訂正する', '生まれた経緯の確認できた事実を補足する', '出典を確認して記録を正確にする'),
 }
 
@@ -113,7 +113,7 @@ class EditDialog(tk.Toplevel):
         self.choose_button.pack(side='right')
         self.source_help = ContextHelp(self.choose_button, lambda:
             ('今回のOwner判断を docs/work-management/evidence/owner_任意名.txt に保存して選びます。\n'
-             '変更前後・理由・同じ目的である根拠を書いてください。\n'
+             '変更前後の内容、理由、仕事の意図が変わらない根拠を書いてください。\n'
              '既存の許可文書や無関係な資料を流用せず、内容は編集者が確認します。'
              if FIELDS[self.field.get()] == 'intent' else
              'このMapのdocs配下に、今回の訂正理由を確認できる資料を保存して選びます。\n'
@@ -122,13 +122,13 @@ class EditDialog(tk.Toplevel):
         self.source_text.pack(fill='x', pady=(3, 6))
         self.intent_controls = tk.Frame(body, bg=PAPER)
         self.kind = tk.StringVar(value='誤記録の訂正')
-        tk.Label(self.intent_controls, text='目的の変更区分', bg=PAPER, fg=INK, anchor='w').pack(fill='x')
+        tk.Label(self.intent_controls, text='仕事の意図の変更区分', bg=PAPER, fg=INK, anchor='w').pack(fill='x')
         self.kind_input = ttk.Combobox(self.intent_controls, textvariable=self.kind, values=list(KINDS), state='readonly', width=38)
         self.kind_input.pack(anchor='w')
-        self.basis_text = self.text_field(self.intent_controls, '同じWorkで扱う理由（元の目的とのつながり）', height=2)
+        self.basis_text = self.text_field(self.intent_controls, '同じWorkで扱う理由（元の意図とのつながり）', height=2)
         self.owner_confirmed = tk.BooleanVar(value=False)
         self.owner_check = tk.Checkbutton(self.intent_controls, variable=self.owner_confirmed,
-            text='資料にOwnerの採用判断があり、同じ目的のWorkとして扱えることを確認した',
+            text='資料にOwnerの採用判断があり、仕事の意図が変わらないことを確認した',
             bg=PAPER, anchor='w', justify='left', wraplength=820)
         self.owner_check.pack(fill='x')
         self.message = tk.StringVar(value='変更後・理由・根拠を入力して「変更を確認」へ。')
@@ -148,8 +148,18 @@ class EditDialog(tk.Toplevel):
         self.preview_button.pack(side='right', padx=8)
         self.load_field(); self.grab_set()
 
-    def text_field(self, parent, title, height):
-        tk.Label(parent, text=title, bg=PAPER, fg=INK, anchor='w').pack(fill='x', pady=(4, 2))
+    def text_field(self, parent, title, height, *, hint=None):
+        if hint:
+            row = tk.Frame(parent, bg=PAPER)
+            row.pack(fill='x', pady=(4, 2))
+            tk.Label(row, text=title, bg=PAPER, fg=INK, font=('Yu Gothic UI', 11, 'bold'),
+                     padx=0, pady=0).pack(side='left')
+            note = tk.Label(row, text=f'（{hint}）', bg=PAPER, fg=MUTED, font=('Yu Gothic UI', 10),
+                            padx=0, pady=0, justify='left')
+            note.pack(side='left', padx=(3, 0))
+            note.bind('<Configure>', lambda e: note.configure(wraplength=e.width))
+        else:
+            tk.Label(parent, text=title, bg=PAPER, fg=INK, anchor='w').pack(fill='x', pady=(4, 2))
         frame = tk.Frame(parent, bg=PAPER); frame.pack(fill='x')
         frame.columnconfigure(0, weight=1)
         widget = tk.Text(frame, height=height, wrap='word', font=('Yu Gothic UI', 10),
@@ -209,7 +219,7 @@ class EditDialog(tk.Toplevel):
         self.new_text.configure(state='normal'); self.new_text.delete('1.0', 'end'); self.new_text.insert('1.0', value or '')
         self.owner_confirmed.set(False)
         if field == 'intent':
-            self.kind.set('未確認目的の確定' if value is None else '誤記録の訂正')
+            self.kind.set('未確認の意図の確定' if value is None else '誤記録の訂正')
             self.intent_controls.pack(fill='x', before=self.evidence_row, pady=(4, 0))
         else:
             self.intent_controls.pack_forget()
