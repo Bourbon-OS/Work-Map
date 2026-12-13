@@ -235,9 +235,11 @@ def loop(root,*args,**kw):
             app.tree.selection_set(key)
             app.select_work()
             description=app.details.get('1.0','end')
+            assert '仕事の意図' in description and '生まれた理由' in description, description
             assert 'この正本Mapの現在・今後の全Workを親にした新規登録' in description, description
             assert '閲覧専用' not in description, description
             dialog=EditDialog(app,key)
+            assert tuple(dialog.field_input['values']) == ('名前','仕事の意図','生まれた理由')
             dialog.new_text.delete('1.0','end')
             dialog.new_text.insert('1.0','複製先のGUI確認' if relocated else 'GUIで訂正した名前')
             dialog.reason_input.set('名前を分かりやすく訂正する')
@@ -259,6 +261,16 @@ def loop(root,*args,**kw):
                 from pma.workmap_add_ui import AddWorkDialog
                 add=AddWorkDialog(app,key)
                 add.reload_snapshot()
+                def check_prompts(widget):
+                    if isinstance(widget,tk.Label):
+                        yield widget['text']
+                    for child in widget.winfo_children():
+                        yield from check_prompts(child)
+                prompts=list(check_prompts(add))
+                for title,hint in [('名前','（やること、やりたいこと）'),
+                                   ('仕事の意図','（何のためのWork？ 確かめたいこと、守りたいことでも）'),
+                                   ('生まれた理由','（何をきっかけに？）')]:
+                    assert prompts[prompts.index(title)+1] == hint, prompts
                 for field,value in ((add.name_text,'画面で追加した仕事'),(add.intent_text,'操作を確かめる'),
                                     (add.origin_text,'初期設定後の画面確認')):
                     field.insert('1.0',value)

@@ -42,20 +42,21 @@ class AddWorkDialog(EditDialog):
         self.editor_help = ContextHelp(self.editor_name, lambda:
             '追加の履歴に記録する人です。Workの担当やPinとは別です。\n'
             '記名だけでは許可を与えません。登録者ID：' + (self.actor_id or '未設定'), related=(self.editor_caption,))
-        tk.Label(body, text='親Work', bg=PAPER, fg=INK, anchor='w').pack(fill='x', pady=(12, 2))
+        tk.Label(body, text='親Work', bg=PAPER, fg=INK, font=('Yu Gothic UI', 10, 'bold'), anchor='w').pack(fill='x', pady=(12, 2))
         self.parent_input = ttk.Combobox(body, state='readonly', font=('Yu Gothic UI', 10))
         self.parent_input.pack(fill='x')
         self.set_parents(parent_key)
-        self.name_text = self.text_field(body, '名前', height=2)
-        self.intent_text = self.text_field(body, '目的（なぜこのWorkが必要か）', height=4)
-        self.origin_text = self.text_field(body, '生まれた理由（何をきっかけに生まれたか）', height=4)
+        self.name_text = self.text_field(body, '名前', height=2, hint='やること、やりたいこと')
+        self.intent_text = self.text_field(body, '仕事の意図', height=4,
+                                           hint='何のためのWork？ 確かめたいこと、守りたいことでも')
+        self.origin_text = self.text_field(body, '生まれた理由', height=4, hint='何をきっかけに？')
         evidence = tk.Frame(body, bg=PAPER); evidence.pack(fill='x', pady=(10, 0))
         tk.Label(evidence, text='根拠資料', bg=PAPER, fg=INK).pack(side='left')
         self.choose_button = ttk.Button(evidence, text='資料を選ぶ', style='Editor.TButton', command=self.choose_sources)
         self.choose_button.pack(side='right')
         self.source_text = tk.Label(body, text='未選択', bg=PAPER, fg=MUTED, anchor='w', justify='left', wraplength=820)
         self.source_text.pack(fill='x', pady=(4, 6))
-        self.message = tk.StringVar(value='親・名前・目的・生まれた理由・根拠を入力して「追加内容を確認」へ。')
+        self.message = tk.StringVar(value='親Work・名前・仕事の意図・生まれた理由・根拠を入力して「追加内容を確認」へ。')
         tk.Label(body, textvariable=self.message, bg=PAPER, fg=ACCENT, anchor='w', justify='left', wraplength=820).pack(fill='x', pady=6)
         self.preview_text = tk.Label(body, text='', bg=PAPER, fg=MUTED, anchor='w', justify='left', wraplength=820)
         self.preview_text.pack(fill='x')
@@ -158,7 +159,7 @@ class AddWorkDialog(EditDialog):
         confirmation = ('追加：' + change['value']['display_id'] + '  ' + work['name'][:180]
             + '\n親：' + self.snapshot['display_ids'][change['target']] + '  ' + self.snapshot['works'][change['target']]['name']
             + '\n登録者：' + self.prepared.request['actor_id'] + '\n保存先：' + str(self.source.path)
-            + '\n\n目的・生まれた理由・根拠は、この確認画面に表示した内容で登録します。\n本当に正本へ追加してよいですか？')
+            + '\n\n仕事の意図・生まれた理由・根拠は、この確認画面に表示した内容で登録します。\n本当に正本へ追加してよいですか？')
         try:
             approved = messagebox.askyesno('Workの追加を確認', confirmation, parent=self,
                                           default=messagebox.NO, icon=messagebox.QUESTION)

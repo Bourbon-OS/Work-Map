@@ -53,7 +53,7 @@ def initialize_personal_map(args, root, db):
         raise StateDenied('DBの保存先はこのMapのdata内を指定してください。')
     actor, name, intent, origin = (getattr(args, field).strip() for field in ('actor', 'name', 'intent', 'origin'))
     if not all((actor, name, intent, origin)):
-        raise StateDenied('名前・目的・きっかけ・登録者を指定してください。')
+        raise StateDenied('名前・仕事の意図・生まれた理由・登録者を指定してください。')
     source = capture_personal_instruction(root, args.owner_instruction, initial=True)
     key = 'work:' + uuid4().hex
     work = dict(work_key=key, name=name, intent=intent, origin=dict(summary=origin, refs=[source]))
@@ -114,7 +114,7 @@ def confirmed_owner(state, root, db, *, actor, instruction, source, permits, clo
         raise StateDenied('実際のOwner回答と確認内容が一致しません。')
     intents = tuple((key, state['works'][key]['intent']) for key in sorted(set(permits) | set(closes)))
     if any(not intent for _, intent in intents):
-        raise StateUnknown('Ownerが判断したWorkの目的を確認できません。')
+        raise StateUnknown('Ownerが確認した「仕事の意図」を読み取れません。')
     return ReviewedOwner(store_scope(state, db), actor, instruction, version_ref(source, literal),
                          intents, tuple((k, tuple(sorted(v))) for k,v in permits.items()), tuple(closes.items()))
 
@@ -124,7 +124,7 @@ def require_owner(confirmation, core, state, key, args):
             or confirmation.store != store_scope(state, core.store.path)
             or confirmation.actor != args.actor or confirmation.instruction != args.owner_instruction.strip()
             or dict(confirmation.intents).get(key) != state['works'][key]['intent']):
-        raise StateDenied('このMap・担当・Work・目的に対する実際のOwner確認を受け取ってください。')
+        raise StateDenied('このMap・担当・Work・仕事の意図に対する実際のOwner確認を受け取ってください。')
     return source_binding(core, confirmation.source)
 
 

@@ -2,9 +2,9 @@
 from pathlib import Path, PurePosixPath
 
 
-FIELDS = {'名前': 'name', 'Intent（目的）': 'intent', 'Origin（生まれた理由）': 'origin'}
-KINDS = {'誤記録の訂正': 'correction', '同じ目的の明確化': 'refinement',
-         '未確認目的の確定': 'confirmation', '別の目的への変更（新Workが必要）': 'material_change'}
+FIELDS = {'名前': 'name', '仕事の意図': 'intent', '生まれた理由': 'origin'}
+KINDS = {'誤記録の訂正': 'correction', '同じ意図の明確化': 'refinement',
+         '未確認の意図の確定': 'confirmation', '意図そのものの変更（新Workが必要）': 'material_change'}
 
 
 def _source_path(repo, ref):

@@ -153,8 +153,8 @@ def load_map(source: OpenMap) -> dict:
 
 LABELS = {'summary': '概要', 'refs': '参照', 'source_refs': '根拠', 'why': '理由',
           'consequence': '分かったこと・結果', 'revisit': '再検討条件',
-          'outcome': '終了種別', 'identity': '終了時のWork', 'intent': '目的',
-          'origin': '由来', 'name': '名前', 'display_id': '住所', 'work_key': '識別子',
+          'outcome': '終了種別', 'identity': '終了時のWork', 'intent': '仕事の意図',
+          'origin': '生まれた理由', 'name': '名前', 'display_id': '住所', 'work_key': '識別子',
           'actor': '主体', 'actor_id': '主体', 'grantee': '許可対象の主体',
           'operations': '許可する操作', 'constraints': '許可の範囲・制約',
           'effect': '許可判断', 'targets': '対象', 'text': '内容', 'basis': '根拠の区分',
@@ -249,8 +249,8 @@ def work_details(data: dict, key: str) -> str:
     s = data['snapshot']; context = detail_context(s, key); work = s['works'][key]
     chain = context['parent_chain']
     title = lambda k: s['display_ids'].get(k, k) + ' ' + s['works'].get(k, {}).get('name', '')
-    blocks = [title(key), '目的\n' + describe(work['intent']),
-              '由来\n' + describe(work['origin']),
+    blocks = [title(key), LABELS['intent'] + '\n' + describe(work['intent']),
+              LABELS['origin'] + '\n' + describe(work['origin']),
               '親への道筋\n' + ' → '.join(p['display_id'] + ' ' + p['name'] for p in chain)]
     children = [r['child'] for r in s['map']['relations'] if r['kind'] == 'parent' and r['parent'] == key]
     blocks.append('子Work\n' + ('\n'.join(title(k) for k in children) or 'なし'))
@@ -1124,14 +1124,14 @@ class WorkMapViewer:
         s = self.data['snapshot']; work = s['works'][key]; context = detail_context(s, key)
         pane = self.details; pane.clear()
         pane.heading(work['name'], s['display_ids'][key])
-        pane.section('purpose', '目的', describe(work['intent']), expanded=True, warning=work['intent'] is None)
+        pane.section('purpose', LABELS['intent'], describe(work['intent']), expanded=True, warning=work['intent'] is None)
         pins = [p for p in s['map']['pins'] if p['work_id'] == key]
         people = people_groups(pins, self.display_actor_names())
         unknown = context['pin_status'] != 'confirmed'
         if unknown:
             people += '\n\n関与の完全性は未確認です。上記は正本に記録された担当だけです。'
         pane.section('people', '担当と現在地' + ('  ·  未確認あり' if unknown else ''), people, expanded=True, warning=unknown)
-        pane.section('origin', '生まれた理由', describe(work['origin'].get('summary')), meta=describe(work['origin'].get('refs')))
+        pane.section('origin', LABELS['origin'], describe(work['origin'].get('summary')), meta=describe(work['origin'].get('refs')))
         for name, status_field, label in [('action_rules','action_rule_status','行動ルール'), ('permissions','permission_status','許可の範囲')]:
             records = [r for r in s['map'][name] if key in r['targets']]
             unknown_authority = False

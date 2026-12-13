@@ -90,7 +90,7 @@ def _prepare_context(source, snapshot, target, actor, operation, refs):
 
 def prepare_trial_add(source, snapshot, *, parent, name, intent, origin, actor, refs):
     if not all(isinstance(value, str) and value.strip() for value in (name, intent, origin, actor)):
-        raise StateDenied('名前・目的・生まれた理由・登録者を指定してください。')
+        raise StateDenied('名前・仕事の意図・生まれた理由・登録者を指定してください。')
     actor = actor.strip()
     selected, bindings = _prepare_context(source, snapshot, parent, actor, 'add_work', refs)
     prefix = address_prefix(snapshot['display_ids'][parent])
@@ -124,7 +124,7 @@ def prepare_trial_edit(source, snapshot, work_key, *, field, value, actor, reaso
             if (kind not in ('correction', 'refinement') or not owner_reviewed or not same_work_basis.strip()
                     or not all(p.parent == owner_directory and p.name.startswith('owner_') and p.suffix == '.txt'
                                for p in paths)):
-                raise StateDenied('同じ目的を扱うOwner判断と理由を、所定の根拠文書で確認してください。')
+                raise StateDenied('所定の根拠文書でOwnerの判断と、仕事の意図が変わらない理由を確認してください。')
             why += '\n同じWorkで扱う理由：' + same_work_basis.strip()
         meaning = [dict(id='meaning:' + uuid4().hex, works=[work_key], summary='Workの' + field + 'を訂正',
                         kind='refinement' if field == 'intent' and kind == 'refinement' else 'correction',
